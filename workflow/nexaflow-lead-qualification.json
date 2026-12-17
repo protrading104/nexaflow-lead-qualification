@@ -1,0 +1,309 @@
+{
+  "name": "NexaFlow — Lead capture + AI qualification + CRM + Email + Telegram",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "NexaFlow — Request a Consultation",
+        "formDescription": "Tell us about your team and we'll get back to you within 24 hours.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Full name",
+              "placeholder": "John Smith",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Work email",
+              "fieldType": "email",
+              "placeholder": "john@acme.com",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Company",
+              "placeholder": "Acme Corp",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Team size",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "1-4"
+                  },
+                  {
+                    "option": "5-19"
+                  },
+                  {
+                    "option": "20-49"
+                  },
+                  {
+                    "option": "50-99"
+                  },
+                  {
+                    "option": "100+"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "What are you looking for?",
+              "fieldType": "textarea",
+              "placeholder": "We need a tool to manage sprints and track deliverables across 3 teams...",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Monthly budget",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Not sure yet"
+                  },
+                  {
+                    "option": "Under $200/mo"
+                  },
+                  {
+                    "option": "$200-500/mo"
+                  },
+                  {
+                    "option": "$500-1000/mo"
+                  },
+                  {
+                    "option": "Over $1000/mo"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "options": {
+          "buttonLabel": "Submit",
+          "path": "nexaflow",
+          "formSubmittedText": "Thank you! Our team will reach out within 24 hours.",
+          "respondWith": "text"
+        }
+      },
+      "id": "6fc38edc-e530-4298-a4f0-86c89d62aaad",
+      "name": "Lead form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [
+        0,
+        304
+      ],
+      "webhookId": "174a9961-c9f0-44a6-9f91-744cab62f2ea"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Qualify this lead:\n\nName: {{ $json[\"Full name\"] }}\nEmail: {{ $json[\"Work email\"] }}\nCompany: {{ $json[\"Company\"] }}\nTeam size: {{ $json[\"Team size\"] }}\nLooking for: {{ $json[\"What are you looking for?\"] }}\nBudget: {{ $json[\"Monthly budget\"] }}",
+        "options": {
+          "systemMessage": "You are a lead qualification AI for NexaFlow, a project management SaaS platform.\n\nYou receive a form submission from a potential customer. Analyze it and return a JSON object with exactly these fields:\n- lead_score: \"Hot\", \"Warm\" or \"Cold\"\n- recommended_action: one of \"Book a demo call\", \"Send product guide\", \"Add to nurture sequence\", \"Skip — not a fit\"\n- summary: 2-3 sentence summary of the lead and why you scored them this way\n- email_subject: personalized email subject line (max 60 chars)\n- email_body: personalized 3-4 sentence email from the NexaFlow sales team. Friendly, professional, reference their specific needs. Sign off as \"The NexaFlow Team\". Do NOT include a subject line in the body.\n\nScoring rules:\n- Hot: team size >= 20 OR budget mentions \"ready\" / specific number >= $500/mo OR explicitly asks for demo/trial\n- Warm: team size 5-19 OR shows clear interest but no budget/timeline\n- Cold: team size < 5 OR vague interest OR \"just browsing\"\n\nReply with ONLY the JSON object, no markdown, no explanation.",
+          "maxIterations": 1
+        }
+      },
+      "id": "e78c9989-e604-497c-8fd2-eb4307ac4a58",
+      "name": "Qualify lead",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        304,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "claude-sonnet-5-5"
+        },
+        "options": {
+          "maxTokensToSample": 1024
+        }
+      },
+      "id": "0aec64d9-c304-41f8-8025-bd36ae36f6b4",
+      "name": "Claude Sonnet",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.6,
+      "position": [
+        128,
+        496
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const form = $('Lead form').first().json;\nconst raw = $json.output || '';\nlet ai;\ntry {\n  const m = raw.match(/\\{[\\s\\S]*\\}/);\n  ai = m ? JSON.parse(m[0]) : {};\n} catch(e) { ai = { lead_score: 'Unknown', recommended_action: 'Review manually', summary: 'AI parse error: ' + e.message, email_subject: 'Thanks for your interest in NexaFlow', email_body: 'Hi ' + (form['Full name'] || '') + ',\\n\\nThank you for reaching out. Our team will review your request and get back to you shortly.\\n\\nThe NexaFlow Team' }; }\nreturn [{ json: {\n  submitted: new Date().toISOString().slice(0, 16).replace('T', ' '),\n  name: form['Full name'] || '',\n  email: form['Work email'] || '',\n  company: form['Company'] || '',\n  team_size: form['Team size'] || '',\n  interest: form['What are you looking for?'] || '',\n  budget: form['Monthly budget'] || '',\n  lead_score: ai.lead_score || 'Unknown',\n  recommended_action: ai.recommended_action || '',\n  summary: ai.summary || '',\n  email_subject: ai.email_subject || '',\n  email_body: ai.email_body || '',\n} }];"
+      },
+      "id": "851450ed-3301-44c1-82b6-2f2e63d9d66a",
+      "name": "Parse AI response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        560,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "https://docs.google.com/spreadsheets/d/REPLACE_SHEET_ID/edit?usp=sharing"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Leads"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Submitted": "={{ $json.submitted }}",
+            "Name": "={{ $json.name }}",
+            "Email": "={{ $json.email }}",
+            "Company": "={{ $json.company }}",
+            "Team size": "={{ $json.team_size }}",
+            "Interest": "={{ $json.interest }}",
+            "Budget": "={{ $json.budget }}",
+            "Lead score": "={{ $json.lead_score }}",
+            "Recommended action": "={{ $json.recommended_action }}",
+            "AI summary": "={{ $json.summary }}",
+            "Status": "New",
+            "Assigned to": ""
+          },
+          "matchingColumns": []
+        },
+        "options": {}
+      },
+      "id": "85a538bc-494c-4fd1-9f08-5fefd1fc094e",
+      "name": "Save to CRM",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        800,
+        208
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_CRED_ID",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "={{ $json.email_subject }}",
+        "message": "={{ $json.email_body }}",
+        "options": {}
+      },
+      "id": "c705e3b6-874a-4122-82f2-c488def45a65",
+      "name": "Draft email reply",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        800,
+        400
+      ],
+      "webhookId": "63890581-8d52-4617-a299-371732362eb9",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "REPLACE_CRED_ID",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "REPLACE_TELEGRAM_CHAT_ID",
+        "text": "=🔔 New {{ $json.lead_score }} lead!\n\n👤 {{ $json.name }} ({{ $json.company }})\n📧 {{ $json.email }}\n👥 Team: {{ $json.team_size }}\n💰 Budget: {{ $json.budget }}\n\n📋 {{ $json.summary }}\n\n➡️ Action: {{ $json.recommended_action }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "69d0b3ac-b68d-433c-a1aa-47de3b1228c4",
+      "name": "Notify manager",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        800,
+        608
+      ],
+      "webhookId": "80394bc6-a97c-470a-8b54-a5d43e77ecf4",
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE_CRED_ID",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Lead form": {
+      "main": [
+        [
+          {
+            "node": "Qualify lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Qualify lead": {
+      "main": [
+        [
+          {
+            "node": "Parse AI response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude Sonnet": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Qualify lead",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse AI response": {
+      "main": [
+        [
+          {
+            "node": "Save to CRM",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Draft email reply",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Notify manager",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "aiBuilderAssisted": true,
+    "builderVariant": "mcp"
+  },
+  "pinData": {}
+}
