@@ -2,6 +2,8 @@
 
 An n8n automation that turns inbound web-form leads into qualified, CRM-logged, follow-up-ready records — with a **Claude** agent doing the scoring and writing the reply. Built for a fictional B2B SaaS ("NexaFlow").
 
+> 💼 **Available for hire — [see my services on Fiverr →](https://www.fiverr.com/protrading104)**
+
 ## What it does
 
 1. 📝 **Capture** — a hosted web form collects consultation requests (name, work email, company, team size, needs, budget).
@@ -63,3 +65,4 @@ Submit the lead form → within ~10 seconds a CRM row, a Gmail draft and a Teleg
 
 ---
 _Portfolio demo. "NexaFlow" is fictional; all data is sample data._
+_Need an automation like this? → [My Fiverr profile](https://www.fiverr.com/protrading104)_
