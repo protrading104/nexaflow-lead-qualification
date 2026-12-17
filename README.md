@@ -12,6 +12,8 @@ An n8n automation that turns inbound web-form leads into qualified, CRM-logged, 
 
 ## Architecture
 
+![NexaFlow architecture](diagram/architecture.png)
+
 ```
 Web form (n8n Form Trigger)
       │
