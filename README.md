@@ -29,6 +29,14 @@ Web form (n8n Form Trigger)
 
 The AI returns a strict JSON object; a Code node parses it (with a safe fallback) and fans out to the three downstream actions in parallel.
 
+## Demo
+
+| The workflow in n8n | Result — form → CRM + Telegram |
+|---|---|
+| ![n8n workflow](screenshots/01-n8n-workflow.png) | ![Result](screenshots/02-result-sheet-telegram.png) |
+
+▶️ **Video walkthrough:** [`media/demo.mp4`](media/demo.mp4) — submit the lead form, and within ~10 seconds a CRM row, a Gmail draft and a Telegram alert all appear.
+
 ## Stack
 
 - **n8n** (workflow automation)
