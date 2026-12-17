@@ -37,9 +37,9 @@ The AI returns a strict JSON object; a Code node parses it (with a safe fallback
 
 ### ▶️ Video walkthrough
 
-[![▶ Watch the demo](screenshots/video-poster.png)](media/demo.mp4)
+https://github.com/user-attachments/assets/ce4691b7-eebf-40b1-98cd-616614e55e9b
 
-**▶️ Click the image above to play the demo.** Submit the lead form → within ~10 seconds a CRM row, a Gmail draft and a Telegram alert all appear.
+Submit the lead form → within ~10 seconds a CRM row, a Gmail draft and a Telegram alert all appear. _(Full-length file: [media/demo.mp4](media/demo.mp4).)_
 
 ## Stack
 
