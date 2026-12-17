@@ -37,9 +37,9 @@ The AI returns a strict JSON object; a Code node parses it (with a safe fallback
 
 ### ▶️ Video walkthrough
 
-<video src="https://github.com/protrading104/nexaflow-lead-qualification/raw/main/media/demo.mp4" controls muted width="100%"></video>
+[![▶ Watch the demo](screenshots/video-poster.png)](media/demo.mp4)
 
-Submit the lead form → within ~10 seconds a CRM row, a Gmail draft and a Telegram alert all appear. _(If the player doesn't load, [open the video here](media/demo.mp4).)_
+**▶️ Click the image above to play the demo.** Submit the lead form → within ~10 seconds a CRM row, a Gmail draft and a Telegram alert all appear.
 
 ## Stack
 
